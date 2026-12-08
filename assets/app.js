@@ -1,0 +1,296 @@
+/* =============================================================
+   세상창작 웹툰 — 화면 스크립트
+   data.js 의 window.WEBTOON_DATA 를 읽어 목록/뷰어를 그립니다.
+   외부 라이브러리 없음. 파일만 있으면 오프라인에서도 동작합니다.
+   ============================================================= */
+(function () {
+  "use strict";
+
+  var DATA = window.WEBTOON_DATA || { siteTitle: "웹툰", siteDesc: "", works: [] };
+  var works = Array.isArray(DATA.works) ? DATA.works : [];
+
+  /* ------------------------------ 도우미 ------------------------------ */
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function formatDate(value) {
+    if (!value) return "";
+    return String(value).replace(/-/g, ".");
+  }
+
+  function sortedEpisodes(work) {
+    return (work.episodes || []).slice().sort(function (a, b) { return a.n - b.n; });
+  }
+
+  function latestEpisode(work) {
+    var eps = sortedEpisodes(work);
+    return eps.length ? eps[eps.length - 1] : null;
+  }
+
+  function viewerUrl(workId, epNo) {
+    return "viewer.html?work=" + encodeURIComponent(workId) + "&ep=" + encodeURIComponent(epNo);
+  }
+
+  /* 이미지를 못 불러오면 깨진 아이콘 대신 안내 상자로 바꿉니다. */
+  function withFallback(img, label, path) {
+    img.addEventListener("error", function () {
+      var box = el("div", "cut--missing");
+      box.appendChild(el("strong", null, label + " 이미지를 찾을 수 없습니다"));
+      box.appendChild(el("span", null, path));
+      if (img.parentNode) img.parentNode.replaceChild(box, img);
+    });
+    return img;
+  }
+
+  /* ------------------------------ 목록 화면 ------------------------------ */
+
+  function renderList() {
+    var list = document.getElementById("work-list");
+    if (!list) return;
+
+    var siteTitle = document.getElementById("site-title");
+    var siteDesc = document.getElementById("site-desc");
+    var footer = document.getElementById("footer-text");
+
+    if (siteTitle) siteTitle.textContent = DATA.siteTitle || "웹툰";
+    if (siteDesc) siteDesc.textContent = DATA.siteDesc || "작품 목록";
+    if (footer) footer.textContent = (DATA.siteTitle || "웹툰") + " · " + works.length + "개 작품";
+    document.title = "작품 목록 · " + (DATA.siteTitle || "웹툰");
+
+    if (!works.length) {
+      var empty = document.getElementById("empty-state");
+      if (empty) empty.hidden = false;
+      return;
+    }
+
+    works.forEach(function (work) {
+      var latest = latestEpisode(work);
+      var count = (work.episodes || []).length;
+
+      var item = el("li");
+      var card = el("a", "work-card");
+      card.href = latest ? viewerUrl(work.id, latest.n) : "index.html";
+
+      /* 썸네일 */
+      var thumbBox = el("div", "work-card__thumb");
+      var thumb = document.createElement("img");
+      thumb.src = work.thumb || "";
+      thumb.alt = "";
+      thumb.width = 400;
+      thumb.height = 400;
+      thumb.loading = "lazy";
+      thumb.decoding = "async";
+      thumbBox.appendChild(thumb);
+      card.appendChild(thumbBox);
+
+      /* 글 영역 */
+      var body = el("div", "work-card__body");
+      body.appendChild(el("span", "work-card__title", work.title || work.id));
+
+      var meta = el("span", "work-card__meta");
+      meta.appendChild(el("span", "badge", "총 " + count + "화"));
+      if (latest) meta.appendChild(el("span", null, formatDate(latest.date) + " 업데이트"));
+      body.appendChild(meta);
+
+      if (work.desc) body.appendChild(el("span", "work-card__desc", work.desc));
+      card.appendChild(body);
+
+      card.setAttribute(
+        "aria-label",
+        (work.title || work.id) + ", 총 " + count + "화" +
+        (latest ? ", 최근 업데이트 " + formatDate(latest.date) : "") +
+        (latest ? ", 최신 " + latest.n + "화 보기" : "")
+      );
+
+      item.appendChild(card);
+      list.appendChild(item);
+    });
+  }
+
+  /* ------------------------------ 뷰어 화면 ------------------------------ */
+
+  function renderViewer() {
+    var cutsBox = document.getElementById("cuts");
+    if (!cutsBox) return;
+
+    if (!works.length) {
+      showViewerError("등록된 작품이 없습니다.", "data.js 에 작품을 추가해 주세요.");
+      return;
+    }
+
+    var params = new URLSearchParams(window.location.search);
+    var workId = params.get("work");
+    var epParam = params.get("ep");
+
+    var work = null;
+    for (var i = 0; i < works.length; i += 1) {
+      if (String(works[i].id) === String(workId)) { work = works[i]; break; }
+    }
+    if (!work) work = works[0];
+
+    var eps = sortedEpisodes(work);
+    if (!eps.length) {
+      showViewerError("아직 올라온 회차가 없습니다.", "data.js 의 episodes 에 회차를 추가해 주세요.");
+      return;
+    }
+
+    var index = eps.length - 1; /* 회차 지정이 없으면 최신 화 */
+    if (epParam) {
+      for (var j = 0; j < eps.length; j += 1) {
+        if (String(eps[j].n) === String(epParam)) { index = j; break; }
+      }
+    }
+    var ep = eps[index];
+
+    /* 헤더 · 문서 제목 */
+    var workTitle = document.getElementById("work-title");
+    var epLabel = document.getElementById("ep-label");
+    if (workTitle) workTitle.textContent = work.title || work.id;
+    if (epLabel) {
+      epLabel.textContent = ep.n + "화" + (ep.date ? " · " + formatDate(ep.date) : "");
+    }
+    document.title = (work.title || work.id) + " " + ep.n + "화 · " + (DATA.siteTitle || "웹툰");
+
+    var back = document.getElementById("back-link");
+    if (back) back.setAttribute("aria-label", "작품 목록으로 돌아가기");
+
+    /* 컷 그리기: 폭 100%, 간격 없이 세로로 이어 붙임 */
+    var images = Array.isArray(ep.images) ? ep.images : [];
+    images.forEach(function (path, k) {
+      var img = document.createElement("img");
+      img.className = "cut";
+      img.src = path;
+      img.alt = ep.n + "화 " + (k + 1) + "번째 컷";
+      img.width = 800;   /* 컷 규격 800 × 1200: 불러오기 전에도 자리를 잡아 둡니다 */
+      img.height = 1200;
+      img.decoding = "async";
+      img.loading = k < 2 ? "eager" : "lazy";
+      if (k === 0) img.fetchPriority = "high";
+      withFallback(img, (k + 1) + "번째 컷", path);
+      cutsBox.appendChild(img);
+    });
+
+    renderEpisodeEnd(work, eps, index);
+    setupProgress();
+    setupKeyNavigation(eps, index, work);
+  }
+
+  function renderEpisodeEnd(work, eps, index) {
+    var box = document.getElementById("ep-end");
+    if (!box) return;
+
+    var ep = eps[index];
+    box.hidden = false;
+    box.appendChild(el("p", "ep-end__hint", work.title + " · " + ep.n + "화 끝"));
+
+    var nav = el("div", "ep-nav");
+
+    /* 이전 화 */
+    if (index > 0) {
+      var prev = el("a", "btn", "← 이전 화");
+      prev.href = viewerUrl(work.id, eps[index - 1].n);
+      prev.setAttribute("aria-label", eps[index - 1].n + "화 보기");
+      nav.appendChild(prev);
+    } else {
+      var prevOff = el("button", "btn", "← 이전 화");
+      prevOff.type = "button";
+      prevOff.disabled = true;
+      nav.appendChild(prevOff);
+    }
+
+    /* 다음 화 / 마지막 화 안내 */
+    if (index < eps.length - 1) {
+      var next = el("a", "btn btn--primary", "다음 화 →");
+      next.href = viewerUrl(work.id, eps[index + 1].n);
+      next.setAttribute("aria-label", eps[index + 1].n + "화 보기");
+      nav.appendChild(next);
+    } else {
+      nav.appendChild(el("p", "ep-nav__notice", "다음 화 준비 중"));
+    }
+
+    box.appendChild(nav);
+
+    var toList = el("a", "btn btn--ghost", "목록으로");
+    toList.href = "index.html";
+    box.appendChild(toList);
+  }
+
+  function showViewerError(title, hint) {
+    var cutsBox = document.getElementById("cuts");
+    var box = el("div", "cut--missing");
+    box.appendChild(el("strong", null, title));
+    box.appendChild(el("span", null, hint));
+    cutsBox.appendChild(box);
+
+    var epEnd = document.getElementById("ep-end");
+    if (epEnd) {
+      epEnd.hidden = false;
+      var back = el("a", "btn btn--ghost", "목록으로");
+      back.href = "index.html";
+      epEnd.appendChild(back);
+    }
+  }
+
+  /* ------------------------------ 진행률 · 단축키 ------------------------------ */
+
+  function setupProgress() {
+    var bar = document.getElementById("progress-bar");
+    var wrap = document.getElementById("progress");
+    if (!bar) return;
+
+    var ticking = false;
+
+    function update() {
+      ticking = false;
+      var doc = document.documentElement;
+      var scrollable = doc.scrollHeight - window.innerHeight;
+      var ratio = scrollable > 0 ? window.scrollY / scrollable : 1;
+      ratio = Math.max(0, Math.min(1, ratio));
+      var percent = Math.round(ratio * 100);
+      bar.style.width = percent + "%";
+      if (wrap) wrap.setAttribute("aria-valuenow", String(percent));
+    }
+
+    window.addEventListener("scroll", function () {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    }, { passive: true });
+
+    window.addEventListener("resize", update, { passive: true });
+    update();
+  }
+
+  function setupKeyNavigation(eps, index, work) {
+    document.addEventListener("keydown", function (event) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      var target = event.target;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+
+      if (event.key === "ArrowRight" && index < eps.length - 1) {
+        window.location.href = viewerUrl(work.id, eps[index + 1].n);
+      } else if (event.key === "ArrowLeft" && index > 0) {
+        window.location.href = viewerUrl(work.id, eps[index - 1].n);
+      }
+    });
+  }
+
+  /* ------------------------------ 시작 ------------------------------ */
+
+  function start() {
+    renderList();
+    renderViewer();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();

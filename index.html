@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1115">
+<meta name="description" content="작품 목록">
+<title>작품 목록 · 세상창작 웹툰</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="page-list">
+
+<div class="app">
+  <header class="list-header">
+    <h1 id="site-title">세상창작 웹툰</h1>
+    <p id="site-desc">작품 목록</p>
+  </header>
+
+  <main>
+    <ul class="work-list" id="work-list" aria-label="작품 목록">
+      <!-- 작품 카드는 assets/app.js 가 data.js 를 읽어 채웁니다. -->
+    </ul>
+
+    <p class="empty" id="empty-state" hidden>
+      아직 등록된 작품이 없습니다.<br>
+      <span class="empty__hint">data.js 에 작품을 추가해 주세요.</span>
+    </p>
+
+    <noscript>
+      <p class="empty">이 화면을 보려면 브라우저의 자바스크립트를 켜 주세요.</p>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <span id="footer-text">세상창작 웹툰</span>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

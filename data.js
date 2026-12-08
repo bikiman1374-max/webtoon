@@ -1,0 +1,42 @@
+/* =============================================================
+   웹툰 데이터 (작품 · 회차 정보)
+   - 이 파일 한 곳만 고치면 목록과 뷰어가 함께 바뀝니다.
+   - 이미지는 assets/ 아래에 넣고, 아래 works 배열에 한 줄씩 추가하세요.
+   - 자세한 방법은 README-운영.md 를 보세요.
+   ============================================================= */
+(function () {
+  "use strict";
+
+  /* 회차 이미지 경로 도우미.
+     cuts("sample", 3, 6)  ->  assets/cuts/sample/003/001.svg ~ 006.svg
+     cuts("sample", 3, 6, "jpg") -> 확장자만 jpg 로 바뀝니다. */
+  function cuts(workId, ep, count, ext) {
+    var epDir = String(ep).padStart(3, "0");
+    var list = [];
+    for (var i = 1; i <= count; i += 1) {
+      list.push(
+        "assets/cuts/" + workId + "/" + epDir + "/" + String(i).padStart(3, "0") + "." + (ext || "svg")
+      );
+    }
+    return list;
+  }
+
+  window.WEBTOON_DATA = {
+    /* 사이트 이름 (목록 화면 제목, 브라우저 탭 제목에 쓰입니다) */
+    siteTitle: "세상창작 웹툰",
+    siteDesc: "작품 목록",
+
+    /* 작품 목록. 작품이 늘면 이 배열에 객체를 하나 더 추가하세요. */
+    works: [
+      {
+        id: "cheese",                                   // 폴더 이름과 같게 (영문·숫자)
+        title: "물건의 역사",                            // 작품 제목
+        desc: "평범한 물건들이 태어난 순간. 대부분은 실수였습니다.",
+        thumb: "assets/thumbs/cheese.jpg",
+        episodes: [
+          { n: 1, title: "1화 · 치즈는 실수였을까", date: "2026-12-08", images: cuts("cheese", 1, 6, "jpg") }
+        ]
+      }
+    ]
+  };
+})();

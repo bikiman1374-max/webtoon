@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-label="썸네일 자리표시자">
+  <title>썸네일 자리표시자</title>
+  <rect width="400" height="400" fill="#2b303b"/>
+  <rect x="12" y="12" width="376" height="376" fill="none" stroke="#4c5468" stroke-width="3" stroke-dasharray="12 10"/>
+  <text x="200" y="196" text-anchor="middle" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="44" font-weight="700" fill="#e8ebf2">썸네일</text>
+  <text x="200" y="244" text-anchor="middle" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="22" fill="#98a1b3">자리표시자</text>
+</svg>

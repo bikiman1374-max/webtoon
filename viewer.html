@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1115">
+<title>회차 보기</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="page-viewer">
+
+<!-- 읽기 진행률 (화면 맨 위 가느다란 바) -->
+<div class="progress" id="progress" role="progressbar"
+     aria-label="읽기 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="progress__bar" id="progress-bar"></div>
+</div>
+
+<header class="viewer-header">
+  <div class="viewer-header__inner">
+    <a class="icon-btn" id="back-link" href="index.html">← 목록</a>
+
+    <div class="viewer-title">
+      <h1 id="work-title">작품 제목</h1>
+      <p id="ep-label">1화</p>
+    </div>
+
+    <span class="viewer-header__spacer" aria-hidden="true"></span>
+  </div>
+</header>
+
+<main class="app viewer-main">
+  <div class="cuts" id="cuts">
+    <!-- 컷 이미지는 assets/app.js 가 data.js 를 읽어 채웁니다. -->
+  </div>
+
+  <section class="ep-end" id="ep-end" hidden aria-label="회차 끝 안내"></section>
+</main>
+
+<noscript>
+  <p class="empty">이 화면을 보려면 브라우저의 자바스크립트를 켜 주세요.</p>
+</noscript>
+
+<script src="data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
