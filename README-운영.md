@@ -100,6 +100,7 @@ images: ["assets/cuts/sample/004/001.jpg", "assets/cuts/sample/004/002.jpg"]
   title: "달빛 아래",
   desc: "한 줄 소개가 여기에 들어갑니다.",
   thumb: "assets/thumbs/moonlight.jpg",
+  notice: "그림은 AI 이미지 생성 기술로 제작했습니다.",   // 선택: 목록 카드와 뷰어 맨 위에 고지로 나옵니다
   episodes: [
     { n: 1, title: "1화 · 첫 만남", date: "2026-12-20", images: cuts("moonlight", 1, 8) }
   ]
@@ -107,6 +108,9 @@ images: ["assets/cuts/sample/004/001.jpg", "assets/cuts/sample/004/002.jpg"]
 ```
 
 4. 저장하면 목록 맨 아래에 카드가 생깁니다. (순서를 바꾸려면 배열에서 위아래로 옮기세요.)
+
+> `notice` 는 AI 이미지로 그림을 만들었을 때 꼭 넣습니다. 값이 있으면 목록 카드와
+> 뷰어 첫 컷 위에 그 문장이 그대로 표시되고, 없으면 아무것도 나오지 않습니다.
 
 ---
 
@@ -116,6 +120,7 @@ images: ["assets/cuts/sample/004/001.jpg", "assets/cuts/sample/004/002.jpg"]
 |---|---|
 | 사이트 이름, 목록 부제 | `data.js` → `siteTitle`, `siteDesc` |
 | 작품 제목·소개 | `data.js` → 각 작품의 `title`, `desc` |
+| AI 이미지 고지 | `data.js` → 각 작품의 `notice` |
 | 색·글꼴·여백 | `assets/style.css` 맨 위 `:root` 의 색상 값 |
 | "다음 화 준비 중" 문구 등 | `assets/app.js` 에서 해당 문구 검색 |
 
