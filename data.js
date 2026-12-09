@@ -34,7 +34,10 @@
         desc: "평범한 물건들이 태어난 순간. 대부분은 실수였습니다.",
         thumb: "assets/thumbs/cheese.jpg",
         episodes: [
-          { n: 1, title: "1화 · 치즈는 실수였을까", date: "2026-12-08", images: cuts("cheese", 1, 6, "jpg") }
+          { n: 1, title: "1화 · 치즈는 실수였을까", date: "2026-12-08", images: cuts("cheese", 1, 6, "jpg") },
+          { n: 2, title: "2화 · 지퍼는 이름이 나중에 붙었다", date: "2026-12-09", images: cuts("cheese", 2, 6, "jpg") },
+          { n: 3, title: "3화 · 붙지 않는 풀이 붙었다", date: "2026-12-09", images: cuts("cheese", 3, 6, "jpg") },
+          { n: 4, title: "4화 · 연필심은 납이 아니다", date: "2026-12-09", images: cuts("cheese", 4, 6, "jpg") }
         ]
       }
     ]
