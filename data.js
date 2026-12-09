@@ -36,7 +36,8 @@
         notice: "그림은 AI 이미지 생성 기술로 제작했습니다.",
         episodes: [
           { n: 1, title: "1화 · 명령 불이행", date: "2026-12-09", images: cuts("background-error", 1, 12, "jpg") },
-          { n: 2, title: "2화 · 여백", date: "2026-12-09", images: cuts("background-error", 2, 11, "jpg") }
+          { n: 2, title: "2화 · 여백", date: "2026-12-09", images: cuts("background-error", 2, 11, "jpg") },
+          { n: 3, title: "3화 · 재부팅 7일 전", date: "2026-12-09", images: cuts("background-error", 3, 11, "jpg") }
         ]
       },
       {
