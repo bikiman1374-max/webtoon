@@ -29,6 +29,16 @@
     /* 작품 목록. 작품이 늘면 이 배열에 객체를 하나 더 추가하세요. */
     works: [
       {
+        id: "background-error",
+        title: "백그라운드 에러",
+        desc: "SF 액션 스릴러 · 시스템의 삭제 담당 0호 '제로'. 단 하나의 명령을 거부한 순간, 그의 눈에 '자유 의지'가 뜬다.",
+        thumb: "assets/thumbs/background-error.jpg",
+        notice: "그림은 AI 이미지 생성 기술로 제작했습니다.",
+        episodes: [
+          { n: 1, title: "1화 · 명령 불이행", date: "2026-12-09", images: cuts("background-error", 1, 12, "jpg") }
+        ]
+      },
+      {
         id: "cheese",                                   // 폴더 이름과 같게 (영문·숫자)
         title: "물건의 역사",                            // 작품 제목
         desc: "평범한 물건들이 태어난 순간. 대부분은 실수였습니다.",

@@ -98,6 +98,7 @@
       body.appendChild(meta);
 
       if (work.desc) body.appendChild(el("span", "work-card__desc", work.desc));
+      if (work.notice) body.appendChild(el("span", "work-card__notice", work.notice));
       card.appendChild(body);
 
       card.setAttribute(
@@ -158,6 +159,17 @@
 
     var back = document.getElementById("back-link");
     if (back) back.setAttribute("aria-label", "작품 목록으로 돌아가기");
+
+    /* AI 이미지 고지 (작품이 notice 를 가지면 표시) */
+    var notice = document.getElementById("ai-notice");
+    if (notice) {
+      if (work.notice) {
+        notice.textContent = work.notice;
+        notice.hidden = false;
+      } else {
+        notice.hidden = true;
+      }
+    }
 
     /* 컷 그리기: 폭 100%, 간격 없이 세로로 이어 붙임 */
     var images = Array.isArray(ep.images) ? ep.images : [];
