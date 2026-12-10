@@ -32,8 +32,10 @@
     return eps.length ? eps[eps.length - 1] : null;
   }
 
-  function viewerUrl(workId, epNo) {
-    return "viewer.html?work=" + encodeURIComponent(workId) + "&ep=" + encodeURIComponent(epNo);
+  function viewerUrl(workId, epNo, mode) {
+    var url = "viewer.html?work=" + encodeURIComponent(workId) + "&ep=" + encodeURIComponent(epNo);
+    if (mode === "cuts") url += "&view=cuts";
+    return url;
   }
 
   /* 이미지를 못 불러오면 깨진 아이콘 대신 안내 상자로 바꿉니다. */
@@ -94,6 +96,11 @@
 
       var meta = el("span", "work-card__meta");
       meta.appendChild(el("span", "badge", "총 " + count + "화"));
+
+      /* 영상판이 있는 회차가 있으면 배지로 알립니다. */
+      var videoCount = (work.episodes || []).filter(function (e) { return !!e.video; }).length;
+      if (videoCount) meta.appendChild(el("span", "badge badge--video", "🎬 영상 " + videoCount + "편"));
+
       if (latest) meta.appendChild(el("span", null, formatDate(latest.date) + " 업데이트"));
       body.appendChild(meta);
 
@@ -104,6 +111,7 @@
       card.setAttribute(
         "aria-label",
         (work.title || work.id) + ", 총 " + count + "화" +
+        (videoCount ? ", 영상 " + videoCount + "편" : "") +
         (latest ? ", 최근 업데이트 " + formatDate(latest.date) : "") +
         (latest ? ", 최신 " + latest.n + "화 보기" : "")
       );
@@ -171,6 +179,11 @@
       }
     }
 
+    /* 보기 방식 — 영상이 있는 회차면 「영상 / 컷 이미지」 전환을 붙입니다.
+       기본은 영상 보기이고, 주소끝에 &view=cuts 를 붙이면 컷 이미지로 열립니다. */
+    var hasVideo = typeof ep.video === "string" && ep.video.length > 0;
+    var mode = hasVideo && params.get("view") === "cuts" ? "cuts" : (hasVideo ? "video" : "cuts");
+
     /* 컷 그리기: 폭 100%, 간격 없이 세로로 이어 붙임 */
     var images = Array.isArray(ep.images) ? ep.images : [];
     images.forEach(function (path, k) {
@@ -187,12 +200,85 @@
       cutsBox.appendChild(img);
     });
 
-    renderEpisodeEnd(work, eps, index);
+    if (hasVideo) setupVideo(ep, cutsBox, mode, images);
+
+    renderEpisodeEnd(work, eps, index, mode);
     setupProgress();
     setupKeyNavigation(eps, index, work);
   }
 
-  function renderEpisodeEnd(work, eps, index) {
+  /* ------------------------------ 영상 보기 / 컷 이미지 보기 ------------------------------ */
+
+  function setupVideo(ep, cutsBox, initialMode, images) {
+    var switchBox = document.getElementById("view-switch");
+    var section = document.getElementById("video-player");
+    var videoEl = document.getElementById("ep-video");
+    var caption = document.getElementById("video-caption");
+    var btnVideo = document.getElementById("tab-video");
+    var btnCuts = document.getElementById("tab-cuts");
+    if (!switchBox || !section || !videoEl) return;
+
+    switchBox.hidden = false;
+
+    /* 영상이 시작되기 전에 보여 줄 그림 — 회차 첫 컷을 씁니다. */
+    if (images && images.length) videoEl.setAttribute("poster", images[0]);
+    if (caption && !caption.textContent) {
+      caption.textContent = "같은 이야기를 영상으로 옮긴 판본입니다. 그림체는 컷 이미지판과 다릅니다.";
+    }
+
+    function setModeOnLinks(mode) {
+      var box = document.getElementById("ep-end");
+      if (!box) return;
+      var links = box.querySelectorAll('a[href^="viewer.html"]');
+      for (var i = 0; i < links.length; i += 1) {
+        var href = links[i].getAttribute("href").replace(/&view=[a-z]+/, "");
+        if (mode === "cuts") href += "&view=cuts";
+        links[i].setAttribute("href", href);
+      }
+    }
+
+    function rememberMode(mode) {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (mode === "cuts") params.set("view", "cuts");
+        else params.delete("view");
+        var query = params.toString();
+        window.history.replaceState(null, "", window.location.pathname + (query ? "?" + query : ""));
+      } catch (e) { /* 주소 변경이 안 되는 환경에서는 그냥 넘어감 */ }
+    }
+
+    function applyMode(mode) {
+      var isVideo = mode === "video";
+      cutsBox.hidden = isVideo;
+      section.hidden = !isVideo;
+
+      if (btnVideo) {
+        btnVideo.classList.toggle("is-active", isVideo);
+        btnVideo.setAttribute("aria-selected", isVideo ? "true" : "false");
+      }
+      if (btnCuts) {
+        btnCuts.classList.toggle("is-active", !isVideo);
+        btnCuts.setAttribute("aria-selected", isVideo ? "false" : "true");
+      }
+
+      if (isVideo) {
+        /* 영상 모드로 들어올 때만 주소를 답니다(메타데이터만 먼저 받아 옵니다). */
+        if (!videoEl.getAttribute("src")) videoEl.setAttribute("src", ep.video);
+      } else if (typeof videoEl.pause === "function") {
+        videoEl.pause();
+      }
+
+      setModeOnLinks(mode);
+      rememberMode(mode);
+    }
+
+    if (btnVideo) btnVideo.addEventListener("click", function () { applyMode("video"); });
+    if (btnCuts) btnCuts.addEventListener("click", function () { applyMode("cuts"); });
+
+    applyMode(initialMode);
+  }
+
+  function renderEpisodeEnd(work, eps, index, mode) {
     var box = document.getElementById("ep-end");
     if (!box) return;
 
@@ -205,7 +291,7 @@
     /* 이전 화 */
     if (index > 0) {
       var prev = el("a", "btn", "← 이전 화");
-      prev.href = viewerUrl(work.id, eps[index - 1].n);
+      prev.href = viewerUrl(work.id, eps[index - 1].n, mode);
       prev.setAttribute("aria-label", eps[index - 1].n + "화 보기");
       nav.appendChild(prev);
     } else {
@@ -218,7 +304,7 @@
     /* 다음 화 / 마지막 화 안내 */
     if (index < eps.length - 1) {
       var next = el("a", "btn btn--primary", "다음 화 →");
-      next.href = viewerUrl(work.id, eps[index + 1].n);
+      next.href = viewerUrl(work.id, eps[index + 1].n, mode);
       next.setAttribute("aria-label", eps[index + 1].n + "화 보기");
       nav.appendChild(next);
     } else {
@@ -283,7 +369,7 @@
     document.addEventListener("keydown", function (event) {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       var target = event.target;
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      if (target && /^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(target.tagName)) return;
 
       if (event.key === "ArrowRight" && index < eps.length - 1) {
         window.location.href = viewerUrl(work.id, eps[index + 1].n);

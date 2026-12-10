@@ -190,6 +190,13 @@ button { font: inherit; color: inherit; }
   color: #7f8899;
 }
 
+/* 영상이 있는 작품에 붙는 배지 */
+.badge--video {
+  background: #2a2136;
+  border-color: #4a3a63;
+  color: #d9c9ff;
+}
+
 .empty {
   padding: 40px 20px;
   text-align: center;
@@ -352,6 +359,85 @@ button { font: inherit; color: inherit; }
   color: #8b93a5;
   text-align: center;
 }
+
+/* ================= 보기 전환 (영상 / 컷 이미지) ================= */
+/* 영상이 있는 회차에서만 보입니다. 헤더 바로 아래에 붙어 따라옵니다. */
+
+.view-switch {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 20;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  background: rgba(12, 16, 22, .93);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #1a1e26;
+}
+
+.view-switch[hidden] { display: none; }
+
+.view-switch__btn {
+  flex: 1;
+  min-height: 38px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.view-switch__btn:hover { background: var(--surface-2); color: var(--text); }
+
+.view-switch__btn.is-active {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: #ffffff;
+}
+
+.view-switch__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 영상 플레이어 */
+.video-player {
+  display: block;
+  margin: 0;
+  padding: 0;
+  background: #000;
+}
+
+.video-player[hidden] { display: none; }
+
+.video-player video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 76vh;
+  margin: 0 auto;
+  background: #000;
+}
+
+.video-caption {
+  margin: 0;
+  padding: 8px 14px 10px;
+  background: #0c1016;
+  border-bottom: 1px solid #1a1e26;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #7f8899;
+  text-align: center;
+}
+
+.cuts[hidden] { display: none; }
 
 /* 회차 끝 · 이전/다음 화 */
 .ep-end {

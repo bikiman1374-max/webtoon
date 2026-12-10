@@ -21,6 +21,14 @@
     return list;
   }
 
+  /* 회차 영상 경로 도우미.
+     video("background-error", 1) -> assets/videos/background-error/001.mp4
+     회차에 video 가 있으면 뷰어 위쪽에 「영상으로 보기 / 컷 이미지로 보기」 전환이 생깁니다. */
+  function video(workId, ep) {
+    var epDir = String(ep).padStart(3, "0");
+    return "assets/videos/" + workId + "/" + epDir + ".mp4";
+  }
+
   window.WEBTOON_DATA = {
     /* 사이트 이름 (목록 화면 제목, 브라우저 탭 제목에 쓰입니다) */
     siteTitle: "세상창작 웹툰",
@@ -33,11 +41,11 @@
         title: "백그라운드 에러",
         desc: "SF 액션 스릴러 · 시스템의 삭제 담당 0호 '제로'. 단 하나의 명령을 거부한 순간, 그의 눈에 '자유 의지'가 뜬다.",
         thumb: "assets/thumbs/background-error.jpg",
-        notice: "그림은 AI 이미지 생성 기술로 제작했습니다.",
+        notice: "그림과 영상은 AI 이미지·영상 생성 기술로 제작했습니다.",
         episodes: [
-          { n: 1, title: "1화 · 명령 불이행", date: "2026-12-09", images: cuts("background-error", 1, 12, "jpg") },
-          { n: 2, title: "2화 · 여백", date: "2026-12-09", images: cuts("background-error", 2, 11, "jpg") },
-          { n: 3, title: "3화 · 재부팅 7일 전", date: "2026-12-09", images: cuts("background-error", 3, 11, "jpg") }
+          { n: 1, title: "1화 · 명령 불이행", date: "2026-12-09", images: cuts("background-error", 1, 12, "jpg"), video: video("background-error", 1) },
+          { n: 2, title: "2화 · 여백", date: "2026-12-09", images: cuts("background-error", 2, 11, "jpg"), video: video("background-error", 2) },
+          { n: 3, title: "3화 · 재부팅 7일 전", date: "2026-12-09", images: cuts("background-error", 3, 11, "jpg"), video: video("background-error", 3) }
         ]
       },
       {

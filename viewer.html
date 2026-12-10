@@ -31,7 +31,20 @@
 <main class="app viewer-main">
   <p class="ai-notice" id="ai-notice" hidden></p>
 
-  <div class="cuts" id="cuts">
+  <!-- 영상이 있는 회차에서만 보입니다 (assets/app.js 가 표시) -->
+  <div class="view-switch" id="view-switch" role="tablist" aria-label="보기 방식" hidden>
+    <button type="button" class="view-switch__btn" id="tab-video" role="tab"
+            aria-selected="false" aria-controls="video-player" data-mode="video">🎬 영상으로 보기</button>
+    <button type="button" class="view-switch__btn" id="tab-cuts" role="tab"
+            aria-selected="false" aria-controls="cuts" data-mode="cuts">🖼 컷 이미지로 보기</button>
+  </div>
+
+  <section class="video-player" id="video-player" aria-label="회차 영상" hidden>
+    <video id="ep-video" controls playsinline preload="metadata"></video>
+    <p class="video-caption" id="video-caption"></p>
+  </section>
+
+  <div class="cuts" id="cuts" aria-label="회차 컷 이미지">
     <!-- 컷 이미지는 assets/app.js 가 data.js 를 읽어 채웁니다. -->
   </div>
 

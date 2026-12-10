@@ -87,6 +87,36 @@ images: ["assets/cuts/sample/004/001.jpg", "assets/cuts/sample/004/002.jpg"]
 
 ---
 
+## 3-1. 회차 영상(영상판) 올리기
+
+같은 이야기를 영상(mp4)으로도 올릴 수 있습니다. 영상이 있는 회차는 뷰어 위쪽에
+**「🎬 영상으로 보기 / 🖼 컷 이미지로 보기」** 전환 단추가 생기고, 처음 열면 영상이 나옵니다.
+
+1. **영상 파일 넣기**: `assets/videos/작품ID/001.mp4`
+   - 회차 번호는 컷 폴더와 같은 3자리(`001`, `002` …)입니다.
+2. **`data.js`에 `video` 한 줄 추가** — 그 회차 객체 끝에:
+
+```js
+{ n: 4, title: "4화 · 제목", date: "2026-12-20", images: cuts("sample", 4, 6), video: video("sample", 4) }
+```
+
+   - `video("작품ID", 회차번호)` → `assets/videos/작품ID/004.mp4`
+   - `video` 가 없는 회차는 지금처럼 컷 이미지만 나옵니다(단추도 생기지 않습니다).
+   - 컷 이미지 없이 영상만 올려도 됩니다. 그때는 `images: []` 로 두세요.
+3. **영상 규격(권장)**
+   - 코덱 **H.264 + AAC**, 확장자 `.mp4` — 아이폰·안드로이드·PC 브라우저에서 모두 재생됩니다.
+     (ffmpeg 예: `ffmpeg -i 원본.mov -c:v libx264 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart 001.mp4`)
+   - **한 파일 100MB 넘기지 않기** — GitHub는 100MB가 넘는 파일을 받지 않고, 50MB가 넘으면 경고가 뜰니다.
+     1분 안팎 세로 영상(1080×1920)은 보통 10~15MB입니다. 넘으면 화질을 낮춰 다시 뽑으세요.
+   - `-movflags +faststart` 는 영상이 빨리 시작되게 하는 옵션입니다(이미 들어가 있으면 그대로 두면 됩니다).
+   - 세로 영상(1080×1920)이면 휴대폰에서 가장 잘 보입니다.
+4. **영상 주소 바로 열기**: `viewer.html?work=작품ID&ep=4` (영상), `viewer.html?work=작품ID&ep=4&view=cuts` (컷 이미지)
+
+> 영상은 `preload="metadata"` 로 달아 두어, 컷 이미지로 보기로 열면 영상 전체를 받지 않습니다.
+> 영상이 재생되지 않으면 파일 크기(100MB)·코덱(h264/aac)·파일 이름(3자리 숫자)을 먼저 확인하세요.
+
+---
+
 ## 4. 새 작품 추가하기
 
 1. 이미지 폴더 만들기: `assets/cuts/새작품ID/001/001.jpg…`
@@ -121,6 +151,7 @@ images: ["assets/cuts/sample/004/001.jpg", "assets/cuts/sample/004/002.jpg"]
 | 사이트 이름, 목록 부제 | `data.js` → `siteTitle`, `siteDesc` |
 | 작품 제목·소개 | `data.js` → 각 작품의 `title`, `desc` |
 | AI 이미지 고지 | `data.js` → 각 작품의 `notice` |
+| 영상이 있는 회차 | `data.js` → 회차 객체의 `video` (없으면 영상 단추가 안 생깁니다) |
 | 색·글꼴·여백 | `assets/style.css` 맨 위 `:root` 의 색상 값 |
 | "다음 화 준비 중" 문구 등 | `assets/app.js` 에서 해당 문구 검색 |
 
@@ -129,10 +160,11 @@ images: ["assets/cuts/sample/004/001.jpg", "assets/cuts/sample/004/002.jpg"]
 
 ---
 
-## 6. GitHub Pages 로 배포하기 (참고용 — 아직 하지 않았습니다)
+## 6. GitHub Pages 로 배포하기 (참고용 — 지금은 이미 배포되어 있습니다)
 
-지금은 **파일만 만들어 둔 상태**이고, 저장소 만들기·공개는 사용자 확인 후 진행합니다.
-공개하기로 하면 아래 순서입니다.
+저장소 `bikiman1374-max/webtoon` 의 `main` 가지를 그대로 공개하고 있어,
+`main` 에 올리면(push) 1분 안에 `https://bikiman1374-max.github.io/webtoon/` 에 반영됩니다.
+처음 배포할 때의 순서는 아래와 같았습니다.
 
 1. GitHub에 새 저장소 만들기 (예: `webtoon`)
 2. `webtoon/site` 폴더 안의 파일을 그대로 저장소 최상위에 올리기
@@ -168,6 +200,8 @@ images: ["assets/cuts/sample/004/001.jpg", "assets/cuts/sample/004/002.jpg"]
 
 - 목록·뷰어 모두 `data.js`의 `window.WEBTOON_DATA` 하나만 읽습니다.
 - 뷰어는 `viewer.html?work=작품ID&ep=회차번호` 로 열립니다. `ep`를 빼면 최신 화가 열립니다.
+- 회차에 `video` 가 있으면 「영상으로 보기 / 컷 이미지로 보기」 전환이 붙고 기본은 영상입니다.
+  `&view=cuts` 를 붙이면 컷 이미지로 열리고, 전환하면 주소도 함께 바뀝니다(다음 화로 넘어가도 보기 방식 유지).
 - 이전/다음 화 버튼, 키보드 `←` `→` 로도 이동합니다.
 - 첫 화에서는 "이전 화"가 비활성, 마지막 화에서는 "다음 화 준비 중"이 표시됩니다.
 - 화면 맨 위 가느다란 막대가 읽은 만큼 채워집니다.
