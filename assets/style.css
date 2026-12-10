@@ -175,6 +175,14 @@ button { font: inherit; color: inherit; }
   color: #cfd8e8;
 }
 
+.work-card__latest {
+  font-size: 12px;
+  color: var(--accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .work-card__desc {
   font-size: 13px;
   color: var(--muted);

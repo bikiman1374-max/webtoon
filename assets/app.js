@@ -104,6 +104,16 @@
       if (latest) meta.appendChild(el("span", null, formatDate(work.updated || latest.date) + " 업데이트"));
       body.appendChild(meta);
 
+      /* 최신 회차 제목 한 줄 (목록에서도 몇 화인지·무슨 제목인지 보이게) */
+      if (latest) {
+        var latestName = String(latest.title || "").replace(/^\s*\d+\s*화\s*·\s*/, "").trim();
+        body.appendChild(el(
+          "span",
+          "work-card__latest",
+          "최신 " + latest.n + "화" + (latestName ? " · " + latestName : "")
+        ));
+      }
+
       if (work.desc) body.appendChild(el("span", "work-card__desc", work.desc));
       if (work.notice) body.appendChild(el("span", "work-card__notice", work.notice));
       card.appendChild(body);
