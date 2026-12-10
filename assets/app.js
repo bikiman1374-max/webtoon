@@ -101,7 +101,7 @@
       var videoCount = (work.episodes || []).filter(function (e) { return !!e.video; }).length;
       if (videoCount) meta.appendChild(el("span", "badge badge--video", "🎬 영상 " + videoCount + "편"));
 
-      if (latest) meta.appendChild(el("span", null, formatDate(latest.date) + " 업데이트"));
+      if (latest) meta.appendChild(el("span", null, formatDate(work.updated || latest.date) + " 업데이트"));
       body.appendChild(meta);
 
       if (work.desc) body.appendChild(el("span", "work-card__desc", work.desc));
@@ -112,7 +112,7 @@
         "aria-label",
         (work.title || work.id) + ", 총 " + count + "화" +
         (videoCount ? ", 영상 " + videoCount + "편" : "") +
-        (latest ? ", 최근 업데이트 " + formatDate(latest.date) : "") +
+        (latest ? ", 최근 업데이트 " + formatDate(work.updated || latest.date) : "") +
         (latest ? ", 최신 " + latest.n + "화 보기" : "")
       );
 

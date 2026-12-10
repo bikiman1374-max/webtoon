@@ -41,6 +41,7 @@
         title: "백그라운드 에러",
         desc: "SF 액션 스릴러 · 시스템의 삭제 담당 0호 '제로'. 단 하나의 명령을 거부한 순간, 그의 눈에 '자유 의지'가 뜬다.",
         thumb: "assets/thumbs/background-error.jpg",
+        updated: "2026-12-10",
         notice: "그림과 영상은 AI 이미지·영상 생성 기술로 제작했습니다.",
         episodes: [
           { n: 1, title: "1화 · 명령 불이행", date: "2026-12-09", images: cuts("background-error", 1, 12, "jpg"), video: video("background-error", 1) },

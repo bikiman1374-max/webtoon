@@ -152,6 +152,7 @@ images: ["assets/cuts/sample/004/001.jpg", "assets/cuts/sample/004/002.jpg"]
 |---|---|
 | 사이트 이름, 목록 부제 | `data.js` → `siteTitle`, `siteDesc` |
 | 작품 제목·소개 | `data.js` → 각 작품의 `title`, `desc` |
+| 목록의 "최근 업데이트" 날짜 | `data.js` → 작품의 `updated` (없으면 최신 회차의 `date`) |
 | AI 이미지 고지 | `data.js` → 각 작품의 `notice` |
 | 영상이 있는 회차 | `data.js` → 회차 객체의 `video` (없으면 영상 단추가 안 생깁니다) |
 | 색·글꼴·여백 | `assets/style.css` 맨 위 `:root` 의 색상 값 |
