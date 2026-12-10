@@ -161,7 +161,11 @@
     var epLabel = document.getElementById("ep-label");
     if (workTitle) workTitle.textContent = work.title || work.id;
     if (epLabel) {
-      epLabel.textContent = ep.n + "화" + (ep.date ? " · " + formatDate(ep.date) : "");
+      /* data.js 의 회차 제목에서 앞의 "1화 · " 꼬리표를 떼고 화수 뒤에 붙입니다. */
+      var epName = String(ep.title || "").replace(/^\s*\d+\s*화\s*·\s*/, "").trim();
+      epLabel.textContent = ep.n + "화" +
+        (epName ? " · " + epName : "") +
+        (ep.date ? " · " + formatDate(ep.date) : "");
     }
     document.title = (work.title || work.id) + " " + ep.n + "화 · " + (DATA.siteTitle || "웹툰");
 
