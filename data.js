@@ -44,8 +44,8 @@
         updated: "2026-12-10",
         notice: "그림과 영상은 AI 이미지·영상 생성 기술로 제작했습니다.",
         episodes: [
-          { n: 1, title: "1화 · 명령 불이행", date: "2026-12-09", images: cuts("background-error", 1, 12, "jpg"), video: video("background-error", 1) },
-          { n: 2, title: "2화 · 여백", date: "2026-12-09", images: cuts("background-error", 2, 11, "jpg"), video: video("background-error", 2) },
+          { n: 1, title: "1화 · 기억 정산", date: "2026-12-09", images: cuts("background-error", 1, 12, "jpg"), video: video("background-error", 1) },
+          { n: 2, title: "2화 · 정산 후 구역", date: "2026-12-09", images: cuts("background-error", 2, 11, "jpg"), video: video("background-error", 2) },
           { n: 3, title: "3화 · 재부팅 7일 전", date: "2026-12-09", images: cuts("background-error", 3, 11, "jpg"), video: video("background-error", 3) }
         ]
       },
