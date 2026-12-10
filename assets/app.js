@@ -220,8 +220,20 @@
 
     switchBox.hidden = false;
 
-    /* 영상이 시작되기 전에 보여 줄 그림 — 회차 첫 컷을 씁니다. */
-    if (images && images.length) videoEl.setAttribute("poster", images[0]);
+    /* 영상이 시작되기 전에 보여 줄 그림 — 영상과 같은 이름의 .jpg 가 있으면 그것,
+       없으면 회차 첫 컷을 씁니다. */
+    var posterSrc = typeof ep.poster === "string" && ep.poster
+      ? ep.poster
+      : (typeof ep.video === "string" ? ep.video.replace(/\.mp4$/i, ".jpg") : "");
+    if (posterSrc) {
+      videoEl.setAttribute("poster", posterSrc);
+      var probe = new Image();
+      probe.onerror = function () {
+        if (images && images.length) videoEl.setAttribute("poster", images[0]);
+        else videoEl.removeAttribute("poster");
+      };
+      probe.src = posterSrc;
+    }
     if (caption && !caption.textContent) {
       caption.textContent = "같은 이야기를 영상으로 옮긴 판본입니다. 그림체는 컷 이미지판과 다릅니다.";
     }

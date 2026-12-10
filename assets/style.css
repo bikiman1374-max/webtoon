@@ -421,7 +421,6 @@ button { font: inherit; color: inherit; }
   display: block;
   width: 100%;
   height: auto;
-  max-height: 76vh;
   margin: 0 auto;
   background: #000;
 }
