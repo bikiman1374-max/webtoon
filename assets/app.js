@@ -222,7 +222,15 @@
     var btnCuts = document.getElementById("tab-cuts");
     if (!switchBox || !section || !videoEl) return;
 
-    switchBox.hidden = false;
+    /* 컷 이미지가 없는 영상 전용 회차: 전환할 것이 없으니 전환 버튼을 감추고
+       처음부터 영상으로 엽니다. */
+    var hasImages = Array.isArray(images) && images.length > 0;
+    if (hasImages) {
+      switchBox.hidden = false;
+    } else {
+      switchBox.hidden = true;
+      initialMode = "video";
+    }
 
     /* 영상이 시작되기 전에 보여 줄 그림 — 영상과 같은 이름의 .jpg 가 있으면 그것,
        없으면 회차 첫 컷을 씁니다. */
@@ -239,7 +247,9 @@
       probe.src = posterSrc;
     }
     if (caption && !caption.textContent) {
-      caption.textContent = "같은 이야기를 영상으로 옮긴 판본입니다. 그림체는 컷 이미지판과 다릅니다.";
+      caption.textContent = hasImages
+        ? "같은 이야기를 영상으로 옮긴 판본입니다. 그림체는 컷 이미지판과 다릅니다."
+        : "이번 화는 영상으로만 공개합니다.";
     }
 
     function setModeOnLinks(mode) {
@@ -264,6 +274,7 @@
     }
 
     function applyMode(mode) {
+      if (!hasImages) mode = "video";
       var isVideo = mode === "video";
       cutsBox.hidden = isVideo;
       section.hidden = !isVideo;

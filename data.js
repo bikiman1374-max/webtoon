@@ -46,7 +46,8 @@
         episodes: [
           { n: 1, title: "1화 · 기억 정산", date: "2026-12-09", images: cuts("background-error", 1, 12, "jpg"), video: video("background-error", 1) },
           { n: 2, title: "2화 · 정산 후 구역", date: "2026-12-09", images: cuts("background-error", 2, 11, "jpg"), video: video("background-error", 2) },
-          { n: 3, title: "3화 · 재부팅 7일 전", date: "2026-12-09", images: cuts("background-error", 3, 11, "jpg"), video: video("background-error", 3) }
+          { n: 3, title: "3화 · 재부팅 7일 전", date: "2026-12-09", images: cuts("background-error", 3, 11, "jpg"), video: video("background-error", 3) },
+          { n: 4, title: "4화 · 코어의 빈틈", date: "2026-12-10", images: [], video: video("background-error", 4) }
         ]
       },
       {
