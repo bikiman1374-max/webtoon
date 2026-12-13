@@ -37,17 +37,14 @@
     /* 작품 목록. 작품이 늘면 이 배열에 객체를 하나 더 추가하세요. */
     works: [
       {
-        id: "background-error",
-        title: "백그라운드 에러",
-        desc: "SF 액션 스릴러 · 시스템의 삭제 담당 0호 '제로'. 단 하나의 명령을 거부한 순간, 그의 눈에 '자유 의지'가 뜬다.",
-        thumb: "assets/thumbs/background-error.jpg",
-        updated: "2026-12-10",
-        notice: "그림과 영상은 AI 이미지·영상 생성 기술로 제작했습니다.",
+        id: "yeonhyang",
+        title: "잔향 — 시온의 문턱에서",
+        desc: "휴전 칠 년째, 비 오는 도시. 모든 것은 정상이다. 강수량도, 낙하 속도도, 7번 구역도. 그런데 빗방울 하나가 아주 잠깐 멈춘다. 이 이야기는 그 한 방울에서 시작된다.",
+        thumb: "assets/thumbs/yeonhyang.jpg",
+        updated: "2026-12-14",
+        notice: "그림은 AI 이미지 생성 기술로 제작했습니다.",
         episodes: [
-          { n: 1, title: "1화 · 기억 정산", date: "2026-12-09", images: cuts("background-error", 1, 12, "jpg"), video: video("background-error", 1) },
-          { n: 2, title: "2화 · 정산 후 구역", date: "2026-12-09", images: cuts("background-error", 2, 11, "jpg"), video: video("background-error", 2) },
-          { n: 3, title: "3화 · 재부팅 7일 전", date: "2026-12-09", images: cuts("background-error", 3, 11, "jpg"), video: video("background-error", 3) },
-          { n: 4, title: "4화 · 코어의 빈틈", date: "2026-12-10", images: [], video: video("background-error", 4) }
+          { n: 1, title: "1화 · 오후 네 시 십칠 분", date: "2026-12-14", images: cuts("yeonhyang", 1, 20, "jpg") }
         ]
       },
       {
