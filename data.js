@@ -41,10 +41,11 @@
         title: "잔향 — 시온의 문턱에서",
         desc: "휴전 칠 년째, 비 오는 도시. 모든 것은 정상이다. 강수량도, 낙하 속도도, 7번 구역도. 그런데 빗방울 하나가 아주 잠깐 멈춘다. 이 이야기는 그 한 방울에서 시작된다.",
         thumb: "assets/thumbs/yeonhyang.jpg",
-        updated: "2026-12-14",
+        updated: "2026-12-17",
         notice: "그림은 AI 이미지 생성 기술로 제작했습니다.",
         episodes: [
-          { n: 1, title: "1화 · 오후 네 시 십칠 분", date: "2026-12-14", images: cuts("yeonhyang", 1, 20, "jpg") }
+          { n: 1, title: "1화 · 오후 네 시 십칠 분", date: "2026-12-14", images: cuts("yeonhyang", 1, 20, "jpg") },
+          { n: 2, title: "2화 · 혼자만의 순찰", date: "2026-12-17", images: cuts("yeonhyang", 2, 20, "jpg") }
         ]
       },
       {
