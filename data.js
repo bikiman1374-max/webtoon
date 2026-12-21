@@ -45,7 +45,8 @@
         notice: "그림은 AI 이미지 생성 기술로 제작했습니다.",
         episodes: [
           { n: 1, title: "1화 · 오후 네 시 십칠 분", date: "2026-12-14", images: cuts("yeonhyang", 1, 27, "jpg") },
-          { n: 2, title: "2화 · 혼자만의 순찰", date: "2026-12-17", images: cuts("yeonhyang", 2, 28, "jpg") }
+          { n: 2, title: "2화 · 혼자만의 순찰", date: "2026-12-17", images: cuts("yeonhyang", 2, 28, "jpg") },
+          { n: 3, title: "3화 · 보고하지 않는 선택", date: "2026-12-21", images: cuts("yeonhyang", 3, 28, "jpg") }
         ]
       },
       {
