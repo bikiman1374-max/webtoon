@@ -41,14 +41,15 @@
         title: "시온의 문턱에서 — 잔향",
         desc: "휴전 칠 년째, 비 오는 도시. 모든 것은 정상이다. 강수량도, 낙하 속도도, 7번 구역도. 그런데 빗방울 하나가 아주 잠깐 멈춘다. 이 이야기는 그 한 방울에서 시작된다.",
         thumb: "assets/thumbs/yeonhyang.jpg",
-        updated: "2026-12-21",
+        updated: "2026-12-22",
         notice: "그림은 AI 이미지 생성 기술로 제작했습니다.",
         episodes: [
           { n: 1, title: "1화 · 오후 네 시 십칠 분", date: "2026-12-14", images: cuts("yeonhyang", 1, 27, "jpg") },
           { n: 2, title: "2화 · 혼자만의 순찰", date: "2026-12-17", images: cuts("yeonhyang", 2, 28, "jpg") },
           { n: 3, title: "3화 · 보고하지 않는 선택", date: "2026-12-21", images: cuts("yeonhyang", 3, 28, "jpg") },
           { n: 4, title: "4화 · 정화의 시간", date: "2026-12-21", images: cuts("yeonhyang", 4, 31, "jpg") },
-          { n: 5, title: "5화 · 아래로 이어지는 길", date: "2026-12-22", images: cuts("yeonhyang", 5, 34, "jpg") }
+          { n: 5, title: "5화 · 아래로 이어지는 길", date: "2026-12-22", images: cuts("yeonhyang", 5, 34, "jpg") },
+          { n: 6, title: "6화 · 금기된 통로", date: "2026-12-22", images: cuts("yeonhyang", 6, 46, "jpg") }
         ]
       },
       {
