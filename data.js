@@ -49,7 +49,8 @@
           { n: 3, title: "3화 · 보고하지 않는 선택", date: "2026-12-21", images: cuts("yeonhyang", 3, 28, "jpg") },
           { n: 4, title: "4화 · 정화의 시간", date: "2026-12-21", images: cuts("yeonhyang", 4, 31, "jpg") },
           { n: 5, title: "5화 · 아래로 이어지는 길", date: "2026-12-22", images: cuts("yeonhyang", 5, 34, "jpg") },
-          { n: 6, title: "6화 · 금기된 통로", date: "2026-12-22", images: cuts("yeonhyang", 6, 46, "jpg") }
+          { n: 6, title: "6화 · 금기된 통로", date: "2026-12-22", images: cuts("yeonhyang", 6, 46, "jpg") },
+          { n: 7, title: "7화 · 시온의 문턱 (완결)", date: "2026-12-22", images: cuts("yeonhyang", 7, 56, "jpg") }
         ]
       },
       {
