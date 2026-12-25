@@ -205,8 +205,11 @@
       img.className = "cut";
       img.src = path;
       img.alt = ep.n + "화 " + (k + 1) + "번째 컷";
-      img.width = 800;   /* 컷 규격 800 × 1200: 불러오기 전에도 자리를 잡아 둡니다 */
-      img.height = 1200;
+      /* 컷 규격 800 × 1200: 불러오기 전에도 자리를 잡아 둡니다.
+         data.js 의 회차에 dims([[가로,세로], ...]) 가 있으면 그 실제 크기를 씁니다. */
+      var dim = Array.isArray(ep.dims) && Array.isArray(ep.dims[k]) ? ep.dims[k] : null;
+      img.width = dim ? dim[0] : 800;
+      img.height = dim ? dim[1] : 1200;
       img.decoding = "async";
       img.loading = k < 2 ? "eager" : "lazy";
       if (k === 0) img.fetchPriority = "high";
