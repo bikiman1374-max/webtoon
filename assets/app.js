@@ -71,12 +71,13 @@
     }
 
     works.forEach(function (work) {
-      var latest = latestEpisode(work);
-      var count = (work.episodes || []).length;
+      var eps = sortedEpisodes(work);
+      var first = eps.length ? eps[0] : null;
+      var latest = eps.length ? eps[eps.length - 1] : null;
+      var count = eps.length;
 
       var item = el("li");
-      var card = el("a", "work-card");
-      card.href = latest ? viewerUrl(work.id, latest.n) : "index.html";
+      var card = el("article", "work-card");
 
       /* 썸네일 */
       var thumbBox = el("div", "work-card__thumb");
@@ -92,7 +93,16 @@
 
       /* 글 영역 */
       var body = el("div", "work-card__body");
-      body.appendChild(el("span", "work-card__title", work.title || work.id));
+
+      /* 제목 링크 = 카드 전체를 덮는 링크(style.css 의 ::after).
+         카드의 어디를 눌러도 최신 화가 아니라 1화부터 열립니다. */
+      var title = el("a", "work-card__title", work.title || work.id);
+      title.href = first ? viewerUrl(work.id, first.n) : "index.html";
+      title.setAttribute(
+        "aria-label",
+        (work.title || work.id) + (first ? ", " + first.n + "화부터 보기" : "")
+      );
+      body.appendChild(title);
 
       var meta = el("span", "work-card__meta");
       meta.appendChild(el("span", "badge", "총 " + count + "화"));
@@ -104,28 +114,33 @@
       if (latest) meta.appendChild(el("span", null, formatDate(work.updated || latest.date) + " 업데이트"));
       body.appendChild(meta);
 
-      /* 최신 회차 제목 한 줄 (목록에서도 몇 화인지·무슨 제목인지 보이게) */
+      /* 최신 회차로 바로 가는 보조 링크 (몇 화인지·무슨 제목인지도 보이게) */
       if (latest) {
         var latestName = String(latest.title || "").replace(/^\s*\d+\s*화\s*·\s*/, "").trim();
-        body.appendChild(el(
-          "span",
+        var latestLink = el(
+          "a",
           "work-card__latest",
           "최신 " + latest.n + "화" + (latestName ? " · " + latestName : "")
-        ));
+        );
+        latestLink.href = viewerUrl(work.id, latest.n);
+        latestLink.setAttribute("aria-label", "최신 " + latest.n + "화 보기");
+        body.appendChild(latestLink);
       }
 
       if (work.desc) body.appendChild(el("span", "work-card__desc", work.desc));
       if (work.notice) body.appendChild(el("span", "work-card__notice", work.notice));
+
+      /* 1화부터 보기 버튼 (카드 본체와 같은 1화 링크) */
+      if (first) {
+        var actions = el("div", "work-card__actions");
+        var start = el("a", "work-card__start", first.n + "화부터 보기");
+        start.href = viewerUrl(work.id, first.n);
+        start.setAttribute("aria-label", (work.title || work.id) + " " + first.n + "화부터 보기");
+        actions.appendChild(start);
+        body.appendChild(actions);
+      }
+
       card.appendChild(body);
-
-      card.setAttribute(
-        "aria-label",
-        (work.title || work.id) + ", 총 " + count + "화" +
-        (videoCount ? ", 영상 " + videoCount + "편" : "") +
-        (latest ? ", 최근 업데이트 " + formatDate(work.updated || latest.date) : "") +
-        (latest ? ", 최신 " + latest.n + "화 보기" : "")
-      );
-
       item.appendChild(card);
       list.appendChild(item);
     });
