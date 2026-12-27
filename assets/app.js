@@ -556,9 +556,11 @@
         row.href = viewerUrl(work.id, ep.n);
         row.setAttribute("aria-label", "제" + ep.n + "화" + (name ? " " + name : "") + " 보기");
 
-        /* 썸네일: 그 화 첫 컷, 없으면 작품 표지 */
+        /* 썸네일: 회차에 thumb 가 있으면 그것, 없으면 첫 컷, 그것도 없으면 작품 표지 */
         var thumbBox = el("span", "ep-row__thumb");
-        var src = (Array.isArray(ep.images) && ep.images.length) ? ep.images[0] : (work.thumb || "");
+        var src = (typeof ep.thumb === "string" && ep.thumb)
+          ? ep.thumb
+          : ((Array.isArray(ep.images) && ep.images.length) ? ep.images[0] : (work.thumb || ""));
         if (src) {
           var img = document.createElement("img");
           img.src = src;
