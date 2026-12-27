@@ -38,7 +38,7 @@
     works: [
       {
         id: "cheori",
-        title: "철이 일기",
+        title: "어쩌다 보니",
         desc: "소소하고 웃긴 철이의 일상 컷 만화.",
         thumb: "assets/thumbs/cheori.jpg",
         updated: "2026-12-27",
