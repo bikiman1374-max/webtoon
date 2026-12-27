@@ -38,6 +38,15 @@
     return url;
   }
 
+  function workUrl(workId) {
+    return "work.html?work=" + encodeURIComponent(workId);
+  }
+
+  /* data.js 회차 제목 앞의 "1화 · " 꼬리표를 떼고 제목만 남깁니다. */
+  function cleanEpisodeName(title) {
+    return String(title || "").replace(/^\s*\d+\s*화\s*(?:[·:\-–—]\s*)?/, "").trim();
+  }
+
   /* 이미지를 못 불러오면 깨진 아이콘 대신 안내 상자로 바꿉니다. */
   function withFallback(img, label, path) {
     img.addEventListener("error", function () {
@@ -95,13 +104,11 @@
       var body = el("div", "work-card__body");
 
       /* 제목 링크 = 카드 전체를 덮는 링크(style.css 의 ::after).
-         카드의 어디를 눌러도 최신 화가 아니라 1화부터 열립니다. */
+         카드의 어디를 눌러도 작품 소개·회차 목록 화면이 열립니다.
+         바로 1화로 가는 버튼은 아래 「1화부터 보기」 입니다. */
       var title = el("a", "work-card__title", work.title || work.id);
-      title.href = first ? viewerUrl(work.id, first.n) : "index.html";
-      title.setAttribute(
-        "aria-label",
-        (work.title || work.id) + (first ? ", " + first.n + "화부터 보기" : "")
-      );
+      title.href = workUrl(work.id);
+      title.setAttribute("aria-label", (work.title || work.id) + ", 작품 소개와 회차 목록 보기");
       body.appendChild(title);
 
       var meta = el("span", "work-card__meta");
@@ -130,15 +137,19 @@
       if (work.desc) body.appendChild(el("span", "work-card__desc", work.desc));
       if (work.notice) body.appendChild(el("span", "work-card__notice", work.notice));
 
-      /* 1화부터 보기 버튼 (카드 본체와 같은 1화 링크) */
+      /* 버튼 두 개: 「1화부터 보기」는 바로 1화로, 「회차 목록」은 작품의 회차 목록으로 */
+      var actions = el("div", "work-card__actions");
       if (first) {
-        var actions = el("div", "work-card__actions");
         var start = el("a", "work-card__start", first.n + "화부터 보기");
         start.href = viewerUrl(work.id, first.n);
         start.setAttribute("aria-label", (work.title || work.id) + " " + first.n + "화부터 보기");
         actions.appendChild(start);
-        body.appendChild(actions);
       }
+      var toList = el("a", "work-card__list", "회차 목록");
+      toList.href = workUrl(work.id);
+      toList.setAttribute("aria-label", (work.title || work.id) + " 회차 목록 보기");
+      actions.appendChild(toList);
+      body.appendChild(actions);
 
       card.appendChild(body);
       item.appendChild(card);
@@ -187,7 +198,7 @@
     if (workTitle) workTitle.textContent = work.title || work.id;
     if (epLabel) {
       /* data.js 의 회차 제목에서 앞의 "1화 · " 꼬리표를 떼고 화수 뒤에 붙입니다. */
-      var epName = String(ep.title || "").replace(/^\s*\d+\s*화\s*·\s*/, "").trim();
+      var epName = cleanEpisodeName(ep.title);
       epLabel.textContent = ep.n + "화" +
         (epName ? " · " + epName : "") +
         (ep.date ? " · " + formatDate(ep.date) : "");
@@ -195,7 +206,11 @@
     document.title = (work.title || work.id) + " " + ep.n + "화 · " + (DATA.siteTitle || "웹툰");
 
     var back = document.getElementById("back-link");
-    if (back) back.setAttribute("aria-label", "작품 목록으로 돌아가기");
+    if (back) {
+      back.href = workUrl(work.id);
+      back.textContent = "← 회차 목록";
+      back.setAttribute("aria-label", (work.title || work.id) + " 회차 목록으로 돌아가기");
+    }
 
     /* AI 이미지 고지 (작품이 notice 를 가지면 표시) */
     var notice = document.getElementById("ai-notice");
@@ -368,7 +383,11 @@
 
     box.appendChild(nav);
 
-    var toList = el("a", "btn btn--ghost", "목록으로");
+    var toWork = el("a", "btn btn--ghost", "회차 목록으로");
+    toWork.href = workUrl(work.id);
+    box.appendChild(toWork);
+
+    var toList = el("a", "btn btn--ghost", "작품 목록으로");
     toList.href = "index.html";
     box.appendChild(toList);
   }
@@ -434,10 +453,172 @@
     });
   }
 
+  /* ------------------------------ 작품 상세 · 회차 목록 화면 ------------------------------ */
+
+  function renderWork() {
+    var listBox = document.getElementById("ep-list");
+    if (!listBox) return;
+
+    var footer = document.getElementById("work-footer");
+    var brand = document.getElementById("work-site-title");
+    if (brand) brand.textContent = DATA.siteTitle || "웹툰";
+    if (footer) footer.textContent = DATA.siteTitle || "웹툰";
+
+    if (!works.length) {
+      showWorkError("등록된 작품이 없습니다.", "data.js 에 작품을 추가해 주세요.");
+      return;
+    }
+
+    var params = new URLSearchParams(window.location.search);
+    var workId = params.get("work");
+    var work = null;
+    for (var i = 0; i < works.length; i += 1) {
+      if (String(works[i].id) === String(workId)) { work = works[i]; break; }
+    }
+    if (!work) {
+      showWorkError("작품을 찾을 수 없습니다.", "주소를 확인하거나 작품 목록으로 돌아가 주세요.");
+      return;
+    }
+
+    var eps = sortedEpisodes(work);
+    var first = eps.length ? eps[0] : null;
+    var latest = eps.length ? eps[eps.length - 1] : null;
+
+    document.title = (work.title || work.id) + " · " + (DATA.siteTitle || "웹툰");
+    if (footer) footer.textContent = (DATA.siteTitle || "웹툰") + " · " + works.length + "개 작품";
+
+    /* 표지 · 제목 · 화수 · 최신 갱신일 */
+    var cover = document.getElementById("work-cover");
+    if (cover) {
+      cover.src = work.thumb || "";
+      cover.alt = (work.title || work.id) + " 표지";
+    }
+    var titleEl = document.getElementById("work-title");
+    if (titleEl) titleEl.textContent = work.title || work.id;
+
+    var meta = document.getElementById("work-meta");
+    if (meta) {
+      meta.textContent = "";
+      meta.appendChild(el("span", "badge badge--count", "총 " + eps.length + "화"));
+      var updatedValue = work.updated || (latest && latest.date) || "";
+      if (updatedValue) meta.appendChild(el("span", "work-hero__updated", "최신 갱신 " + formatDate(updatedValue)));
+    }
+
+    /* 작품 소개 · AI 그림 고지 */
+    var descEl = document.getElementById("work-desc");
+    if (descEl) {
+      if (work.desc) descEl.textContent = work.desc;
+      else descEl.hidden = true;
+    }
+    var notice = document.getElementById("work-notice");
+    if (notice) {
+      if (work.notice) { notice.textContent = work.notice; notice.hidden = false; }
+      else notice.hidden = true;
+    }
+
+    /* 첫 화 보기 (대표 버튼) · 최신 화 보기 (2화 이상일 때만) */
+    var firstBtn = document.getElementById("work-first");
+    var latestBtn = document.getElementById("work-latest");
+    var actions = document.getElementById("work-actions");
+    if (first) {
+      if (firstBtn) {
+        firstBtn.href = viewerUrl(work.id, first.n);
+        firstBtn.textContent = "첫 화 보기";
+        firstBtn.setAttribute("aria-label", (work.title || work.id) + " 첫 화 보기");
+      }
+      if (latestBtn) {
+        if (latest.n !== first.n) {
+          latestBtn.href = viewerUrl(work.id, latest.n);
+          latestBtn.textContent = "최신 " + latest.n + "화 보기";
+          latestBtn.hidden = false;
+        } else {
+          latestBtn.hidden = true;
+        }
+      }
+    } else if (actions) {
+      actions.hidden = true;
+    }
+
+    var countEl = document.getElementById("ep-count");
+    if (countEl) countEl.textContent = "전체 " + eps.length + "화";
+
+    var sort = "asc";
+    var ascBtn = document.getElementById("sort-asc");
+    var descBtn = document.getElementById("sort-desc");
+
+    function renderEpisodes() {
+      listBox.textContent = "";
+      var ordered = sort === "desc" ? eps.slice().reverse() : eps;
+      ordered.forEach(function (ep) {
+        var name = cleanEpisodeName(ep.title);
+        var li = el("li", "ep-item");
+        var row = el("a", "ep-row");
+        row.href = viewerUrl(work.id, ep.n);
+        row.setAttribute("aria-label", "제" + ep.n + "화" + (name ? " " + name : "") + " 보기");
+
+        /* 썸네일: 그 화 첫 컷, 없으면 작품 표지 */
+        var thumbBox = el("span", "ep-row__thumb");
+        var src = (Array.isArray(ep.images) && ep.images.length) ? ep.images[0] : (work.thumb || "");
+        if (src) {
+          var img = document.createElement("img");
+          img.src = src;
+          img.alt = "";
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.width = 150;
+          img.height = 98;
+          thumbBox.appendChild(img);
+        }
+        row.appendChild(thumbBox);
+
+        var body = el("span", "ep-row__body");
+        body.appendChild(el("span", "ep-row__title", "제" + ep.n + "화" + (name ? " · " + name : "")));
+        if (ep.date) body.appendChild(el("span", "ep-row__date", formatDate(ep.date)));
+        row.appendChild(body);
+
+        row.appendChild(el("span", "ep-row__badge", "무료"));
+        li.appendChild(row);
+        listBox.appendChild(li);
+      });
+    }
+
+    function setSort(next) {
+      sort = next === "desc" ? "desc" : "asc";
+      if (ascBtn) {
+        ascBtn.classList.toggle("is-active", sort === "asc");
+        ascBtn.setAttribute("aria-pressed", sort === "asc" ? "true" : "false");
+      }
+      if (descBtn) {
+        descBtn.classList.toggle("is-active", sort === "desc");
+        descBtn.setAttribute("aria-pressed", sort === "desc" ? "true" : "false");
+      }
+      renderEpisodes();
+    }
+
+    if (ascBtn) ascBtn.addEventListener("click", function () { setSort("asc"); });
+    if (descBtn) descBtn.addEventListener("click", function () { setSort("desc"); });
+
+    /* 기본은 1화부터 (처음 보는 독자가 1화를 먼저 보도록) */
+    setSort("asc");
+  }
+
+  function showWorkError(title, hint) {
+    var content = document.getElementById("work-content");
+    var box = document.getElementById("work-error");
+    if (content) content.hidden = true;
+    if (!box) return;
+    box.hidden = false;
+    var titleEl = box.querySelector("strong");
+    var hintEl = box.querySelector(".work-error__hint");
+    if (titleEl) titleEl.textContent = title;
+    if (hintEl) hintEl.textContent = hint;
+  }
+
   /* ------------------------------ 시작 ------------------------------ */
 
   function start() {
     renderList();
+    renderWork();
     renderViewer();
   }
 

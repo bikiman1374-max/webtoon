@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1115">
+<meta name="description" content="작품 소개 · 회차 목록">
+<title>회차 목록 · 세상창작 웹툰</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="page-work">
+
+<div class="app app--work">
+  <header class="work-topbar">
+    <a class="icon-btn work-topbar__back" id="work-back" href="./" aria-label="작품 목록으로 돌아가기">← 작품 목록</a>
+    <a class="work-topbar__brand" id="work-site-title" href="./">세상창작 웹툰</a>
+  </header>
+
+  <main class="work-main">
+    <div id="work-content">
+      <!-- 작품 소개 (표지 · 제목 · 화수 · 설명 · AI 고지 · 첫 화 보기) -->
+      <section class="work-hero" aria-labelledby="work-title">
+        <div class="work-hero__cover">
+          <img id="work-cover" src="" alt="">
+        </div>
+
+        <div class="work-hero__head">
+          <h1 id="work-title">작품 제목</h1>
+          <p class="work-hero__meta" id="work-meta"></p>
+        </div>
+
+        <p class="work-hero__desc" id="work-desc"></p>
+        <p class="work-hero__notice" id="work-notice" hidden></p>
+
+        <div class="work-hero__actions" id="work-actions">
+          <a class="btn btn--primary work-hero__cta" id="work-first" href="#">첫 화 보기</a>
+          <a class="btn work-hero__latest" id="work-latest" href="#" hidden>최신 화 보기</a>
+        </div>
+      </section>
+
+      <!-- 회차 목록 -->
+      <section class="ep-section" aria-labelledby="ep-count">
+        <div class="ep-section__head">
+          <h2 id="ep-count">전체 회차</h2>
+          <div class="sort-toggle" role="group" aria-label="회차 정렬">
+            <button type="button" class="sort-toggle__btn is-active" id="sort-asc" data-sort="asc" aria-pressed="true">1화부터</button>
+            <button type="button" class="sort-toggle__btn" id="sort-desc" data-sort="desc" aria-pressed="false">최신순</button>
+          </div>
+        </div>
+
+        <ol class="ep-list" id="ep-list">
+          <!-- 회차 행은 assets/app.js 가 data.js 를 읽어 채웁니다. -->
+        </ol>
+      </section>
+    </div>
+
+    <div class="work-error" id="work-error" hidden>
+      <strong>작품을 찾을 수 없습니다.</strong>
+      <span class="work-error__hint">주소를 확인하거나 작품 목록으로 돌아가 주세요.</span>
+      <a class="btn btn--primary work-error__btn" href="./">작품 목록으로</a>
+    </div>
+
+    <noscript>
+      <p class="empty">이 화면을 보려면 브라우저의 자바스크립트를 켜 주세요.</p>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <span id="work-footer">세상창작 웹툰</span>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
