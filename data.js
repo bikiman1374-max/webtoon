@@ -39,7 +39,7 @@
       {
         id: "cheori",
         title: "어쩌다 보니",
-        desc: "소소하고 웃긴 철이의 일상 컷 만화.",
+        desc: "삼겹살 2인분, 치킨 두 마리, 우유 하나. 엉뚱하게 꼬이는 생활 개그.",
         thumb: "assets/thumbs/cheori.jpg",
         updated: "2026-12-28",
         notice: "이 만화의 그림은 AI로 만들었습니다.",
